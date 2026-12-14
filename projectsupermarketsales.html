@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supermarket Sales Analysis | Stefhanie Amalia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #FFFFFF;
+  --fg: #1F1612;
+  --muted: #6D5B52;
+  --coksu: #E9DBCE;
+  --coksu-soft: #F7F1EB;
+  --brown: #7A5338;
+  --maroon: #6E1F2B;
+  --maroon-fill: #6E1F2B;
+  --on-maroon: #FFFFFF;
+  --line: #E6D9CE;
+  --display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151010; --fg: #F3EAE4; --muted: #B9A89D; --coksu: #2C211C; --coksu-soft: #1E1613;
+    --brown: #D0A582; --maroon: #D9899A; --maroon-fill: #8A2B3D; --line: #3A2D27;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151010; --fg: #F3EAE4; --muted: #B9A89D; --coksu: #2C211C; --coksu-soft: #1E1613;
+  --brown: #D0A582; --maroon: #D9899A; --maroon-fill: #8A2B3D; --line: #3A2D27;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.65; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.1; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ===== MENU ATAS (sama dengan website utama) ===== */
+.bar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
+.brand { font-family: var(--display); font-size: 26px; font-weight: 600; font-style: italic; text-decoration: none; color: var(--maroon); white-space: nowrap; flex-shrink: 0; }
+nav { flex: 1; min-width: 0; }
+nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: flex-end; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+nav ul::-webkit-scrollbar { display: none; }
+nav a { display: block; padding: 8px 9px; border-radius: 999px; font-size: 13px; font-weight: 500; text-decoration: none; color: var(--muted); white-space: nowrap; transition: background .2s, color .2s; }
+nav a:hover { background: var(--coksu-soft); color: var(--fg); }
+nav a[aria-current="page"] { background: var(--coksu); color: var(--fg); }
+nav a.special { background: var(--maroon-fill); color: var(--on-maroon); margin-left: 4px; font-family: var(--display); font-style: italic; font-size: 15px; font-weight: 600; padding: 6px 12px; }
+nav a.special:hover { filter: brightness(1.12); }
+@media (max-width: 920px) {
+  .bar .wrap { flex-direction: column; align-items: flex-start; gap: 8px; padding-block: 10px; }
+  nav { width: 100%; }
+  nav ul { justify-content: flex-start; flex-wrap: wrap; overflow-x: visible; }
+  .brand { font-size: 24px; }
+}
+
+/* ===== HALAMAN DETAIL ===== */
+.page { padding-block: 40px 80px; }
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--maroon); }
+
+.tag { display: inline-block; justify-self: start; padding: 3px 10px; border-radius: 999px; background: var(--coksu); color: var(--maroon); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+.head { margin-top: 28px; display: grid; gap: 14px; max-width: 760px; }
+.head h1 { font-size: clamp(38px, 6.4vw, 64px); }
+.head .lead { color: var(--muted); font-size: 17px; max-width: 60ch; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1.5px solid var(--maroon-fill); transition: transform .2s; }
+.btn.fill { background: var(--maroon-fill); color: var(--on-maroon); }
+.btn.line { color: var(--maroon); }
+.btn:hover { transform: translateY(-2px); }
+
+/* gambar utama + panel samping */
+.showcase { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.shot { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--coksu-soft); }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { padding: 10px 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+
+.side { display: grid; gap: 20px; }
+.panel { border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.panel h3 { font-size: 22px; }
+.label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--brown); font-weight: 600; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.tools span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--coksu-soft); font-size: 14px; font-weight: 500; }
+.tools img { width: 22px; height: 22px; object-fit: contain; }
+
+.facts { margin: 0; display: grid; gap: 0; }
+.facts div { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.facts div:first-child { border-top: 0; padding-top: 0; }
+.facts dt { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--brown); font-weight: 600; padding-top: 3px; }
+.facts dd { margin: 0; color: var(--muted); }
+
+/* bagian isi */
+.block { margin-top: 64px; }
+.block > h2 { font-size: clamp(30px, 4vw, 40px); margin-bottom: 24px; }
+
+.overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 24px; background: var(--coksu-soft); min-width: 0; }
+.card h3 { font-size: 24px; margin-bottom: 10px; }
+.card p { color: var(--muted); max-width: 62ch; }
+.card ul { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 6px; }
+
+/* daftar bernomor (insight & recommendation) */
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: item; }
+.points li { counter-increment: item; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; align-items: start; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; }
+.points li::before { content: counter(item); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--maroon-fill); color: var(--on-maroon); font-weight: 600; font-size: 14px; }
+.points li p { color: var(--muted); max-width: 70ch; padding-top: 3px; }
+
+/* ajakan ke link asli */
+.cta { margin-top: 64px; padding: 36px; border-radius: 12px; background: var(--coksu); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.cta h2 { font-size: clamp(26px, 3.6vw, 34px); }
+.cta p { color: var(--muted); margin-top: 6px; }
+
+/* galeri tambahan (opsional) */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.gallery img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+
+footer { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 860px) {
+  .showcase { grid-template-columns: minmax(0, 1fr); }
+  .overview { grid-template-columns: minmax(0, 1fr); }
+  .cta { padding: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ MENU ATAS ============
+     Semua link kembali ke website utama (file Stefhanie.html).
+     Kalau nama file utamamu berbeda, ganti "Stefhanie.html" di bawah. -->
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="Stefhanie.html#home">Stefhanie Amalia</a>
+    <nav aria-label="Menu utama">
+      <ul>
+        <li><a href="Stefhanie.html#home">Home</a></li>
+        <li><a href="Stefhanie.html#education">Education</a></li>
+        <li><a href="Stefhanie.html#work">Work</a></li>
+        <li><a href="Stefhanie.html#organization">Organization</a></li>
+        <li><a href="Stefhanie.html#portfolio" aria-current="page">Portfolio</a></li>
+        <li><a href="Stefhanie.html#achievement">Achievement</a></li>
+        <li><a href="Stefhanie.html#certification">Certification</a></li>
+        <li><a href="Stefhanie.html#documentation">Documentation</a></li>
+        <li><a class="special" href="Stefhanie.html#words">Words by Stefhanie</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+
+    <a class="back" href="Stefhanie.html#portfolio">← Kembali ke Portfolio</a>
+
+    <!-- ============ JUDUL PROJECT ============ -->
+    <section class="head">
+      <span class="tag">Data Analyst Project</span>
+      <h1>Supermarket Sales Analysis</h1>
+      <p class="lead">Dashboard interaktif untuk menganalisis performa penjualan ritel supermarket selama Kuartal 1.</p>
+    </section>
+
+    <!-- ============ GAMBAR PROJECT + PANEL SAMPING ============ -->
+    <section class="showcase">
+
+      <figure class="shot">
+        <!-- GANTI src dengan nama file gambar dashboard-mu -->
+        <img src="Gambar/Portfolio/Screenshot 2026-12-11 114428.png" alt="Supermarket Sales Dashboard">
+        <figcaption>Tampilan dashboard Power BI</figcaption>
+      </figure>
+
+      <aside class="side">
+
+        <div class="panel">
+          <p class="label">Tools yang dipakai</p>
+          <div class="tools">
+            <!-- tambah / hapus tools sesuai project -->
+            <span><img src="Gambar/powerbi.jpg" alt="">Power BI</span>
+            <!-- <span><img src="Gambar/excel.jpg" alt="">Excel</span> -->
+            <!-- <span><img src="Gambar/python.png" alt="">Python</span> -->
+            <!-- <span><img src="Gambar/sql.jpg" alt="">SQL</span> -->
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="label">Ringkasan</p>
+          <dl class="facts">
+            <div><dt>Peran</dt><dd>Data Analyst</dd></div>
+            <div><dt>Periode data</dt><dd>Kuartal 1</dd></div>
+            <div><dt>Jenis</dt><dd>Dashboard interaktif</dd></div>
+          </dl>
+        </div>
+
+        <!-- <div class="panel">
+          <p class="label">Link project asli</p>
+       
+          <a class="btn fill" href="#" target="_blank" rel="noopener">Lihat project asli ↗</a>
+    
+          <a class="btn fill" href="#" target="_blank" rel="noopener">Buka dashboard ↗</a>
+        </div> -->
+
+      </aside>
+    </section>
+
+    <!-- ============ PROJECT OVERVIEW ============ -->
+    <section class="block">
+      <h2>Project Overview</h2>
+      <div class="overview">
+        <div class="card">
+          <h3>Apa yang dikerjakan</h3>
+          <p>Membangun dashboard interaktif untuk menganalisis performa penjualan ritel supermarket selama Kuartal 1 yang membantu pemilik bisnis memonitor metrik keuangan utama secara real-time.</p>
+        </div>
+        <div class="card">
+          <h3>Yang aku kerjakan dan pelajari</h3>
+          <ul>
+            <li>Data Cleaning &amp; Transformation</li>
+            <li>Advanced Business Calculation</li>
+            <li>Interactive UI/UX Dashboard Design</li>
+            <li>Data-Driven Insights</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ INSIGHT ============
+         Nomor otomatis. Tambah poin baru dengan menyalin satu <li>. -->
+    <section class="block">
+      <h2>Insight</h2>
+      <ol class="points">
+        <li><p>Food &amp; Beverages menjadi kategori dengan revenue tertinggi ($53K) dan rating pelanggan terbaik (7,11/10).</p></li>
+        <li><p>Metode pembayaran terdistribusi secara cukup merata, tanpa adanya preferensi pembayaran dominan yang terlihat di antara pelanggan.</p></li>
+        <li><p>Seluruh kategori produk menunjukkan Gross Profit Margin (GPM) yang stabil di 4,8%.</p></li>
+      </ol>
+    </section>
+
+    <!-- ============ RECOMMENDATION ============ -->
+    <section class="block">
+      <h2>Recommendation</h2>
+      <ol class="points">
+        <li><p>Peningkatan anggaran pemasaran pada kategori Food &amp; Beverages untuk memaksimalkan pendapatan dan profit.</p></li>
+        <li><p>Mengevaluasi strategi pembayaran digital dengan melihat distribusi penggunaan metode pembayaran pelanggan.</p></li>
+      </ol>
+    </section>
+
+    <!-- ============ BAGIAN TAMBAHAN (OPSIONAL) ============
+         Hapus tanda komentar kalau mau menambah gambar lain, misalnya halaman dashboard lain.
+
+    <section class="block">
+      <h2>Galeri</h2>
+      <div class="gallery">
+        <img src="Gambar/Portfolio/gambar-2.png" alt="Keterangan gambar">
+        <img src="Gambar/Portfolio/gambar-3.png" alt="Keterangan gambar">
+      </div>
+    </section>
+    -->
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><span>© Stefhanie</span><span>A little space for everything that makes me, me.</span></div>
+</footer>
+
+</body>
+</html>

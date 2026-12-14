@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Flight Delay Prediction &amp; Analysis | Stefhanie Amalia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #FFFFFF;
+  --fg: #1F1612;
+  --muted: #6D5B52;
+  --coksu: #E9DBCE;
+  --coksu-soft: #F7F1EB;
+  --brown: #7A5338;
+  --maroon: #6E1F2B;
+  --maroon-fill: #6E1F2B;
+  --on-maroon: #FFFFFF;
+  --line: #E6D9CE;
+  --display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151010; --fg: #F3EAE4; --muted: #B9A89D; --coksu: #2C211C; --coksu-soft: #1E1613;
+    --brown: #D0A582; --maroon: #D9899A; --maroon-fill: #8A2B3D; --line: #3A2D27;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151010; --fg: #F3EAE4; --muted: #B9A89D; --coksu: #2C211C; --coksu-soft: #1E1613;
+  --brown: #D0A582; --maroon: #D9899A; --maroon-fill: #8A2B3D; --line: #3A2D27;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.65; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.1; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--maroon); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ===== MENU ATAS ===== */
+.bar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
+.brand { font-family: var(--display); font-size: 26px; font-weight: 600; font-style: italic; text-decoration: none; color: var(--maroon); white-space: nowrap; flex-shrink: 0; }
+nav { flex: 1; min-width: 0; }
+nav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; justify-content: flex-end; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+nav ul::-webkit-scrollbar { display: none; }
+nav a { display: block; padding: 8px 9px; border-radius: 999px; font-size: 13px; font-weight: 500; text-decoration: none; color: var(--muted); white-space: nowrap; transition: background .2s, color .2s; }
+nav a:hover { background: var(--coksu-soft); color: var(--fg); }
+nav a[aria-current="page"] { background: var(--coksu); color: var(--fg); }
+nav a.special { background: var(--maroon-fill); color: var(--on-maroon); margin-left: 4px; font-family: var(--display); font-style: italic; font-size: 15px; font-weight: 600; padding: 6px 12px; }
+nav a.special:hover { filter: brightness(1.12); }
+@media (max-width: 920px) {
+  .bar .wrap { flex-direction: column; align-items: flex-start; gap: 8px; padding-block: 10px; }
+  nav { width: 100%; }
+  nav ul { justify-content: flex-start; flex-wrap: wrap; overflow-x: visible; }
+  .brand { font-size: 24px; }
+}
+
+/* ===== HALAMAN DETAIL ===== */
+.page { padding-block: 40px 80px; }
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--maroon); }
+
+.tag { display: inline-block; justify-self: start; padding: 3px 10px; border-radius: 999px; background: var(--coksu); color: var(--maroon); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+.head { margin-top: 28px; display: grid; gap: 14px; max-width: 760px; }
+.head h1 { font-size: clamp(38px, 6.4vw, 64px); }
+.head .lead { color: var(--muted); font-size: 17px; max-width: 60ch; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1.5px solid var(--maroon-fill); transition: transform .2s; }
+.btn.fill { background: var(--maroon-fill); color: var(--on-maroon); }
+.btn.line { color: var(--maroon); }
+.btn:hover { transform: translateY(-2px); }
+
+/* gambar utama + panel samping */
+.showcase { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.shot { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--coksu-soft); }
+.shot img { display: block; width: 100%; height: auto; }
+.shot figcaption { padding: 10px 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+
+.shots { display: grid; gap: 20px; min-width: 0; }
+.side { display: grid; gap: 20px; }
+@media (min-width: 861px) { .side { position: sticky; top: 88px; } }
+.panel { border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--brown); font-weight: 600; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.tools span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--coksu-soft); font-size: 14px; font-weight: 500; }
+.tools img { width: 22px; height: 22px; object-fit: contain; }
+
+.facts { margin: 0; display: grid; gap: 0; }
+.facts div { display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.facts div:first-child { border-top: 0; padding-top: 0; }
+.facts dt { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--brown); font-weight: 600; padding-top: 3px; }
+.facts dd { margin: 0; color: var(--muted); }
+
+/* bagian isi */
+.block { margin-top: 64px; }
+.block > h2 { font-size: clamp(30px, 4vw, 40px); margin-bottom: 24px; }
+
+.overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 24px; background: var(--coksu-soft); min-width: 0; }
+.card h3 { font-size: 24px; margin-bottom: 10px; }
+.card p { color: var(--muted); max-width: 62ch; }
+.card ul { margin: 0; padding-left: 20px; color: var(--muted); display: grid; gap: 6px; }
+.card .sub { margin-top: 18px; }
+
+/* alur kerja (urutan langkah) */
+.flow { list-style: none; margin: 0; padding: 0; counter-reset: step; max-width: 820px; }
+.flow > li { counter-increment: step; position: relative; padding: 0 0 36px 64px; min-width: 0; }
+.flow > li:last-child { padding-bottom: 0; }
+.flow > li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--maroon-fill); color: var(--on-maroon); font-weight: 600; font-size: 16px; }
+.flow > li::after { content: ""; position: absolute; left: 19px; top: 46px; bottom: 6px; width: 2px; background: var(--line); }
+.flow > li:last-child::after { display: none; }
+.flow h3 { font-size: 26px; line-height: 40px; margin-bottom: 8px; }
+.flow ul { margin: 0; padding-left: 20px; list-style: disc; color: var(--muted); display: grid; gap: 4px; }
+.flow p { color: var(--muted); }
+
+/* tabel perbandingan model */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 520px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 14px 18px; text-align: center; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+thead th { background: var(--maroon-fill); color: var(--on-maroon); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; }
+tbody td { color: var(--muted); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr.best td { background: var(--coksu); color: var(--fg); font-weight: 600; }
+.callout { margin-top: 20px; padding: 16px 20px; border-left: 3px solid var(--maroon-fill); background: var(--coksu-soft); border-radius: 0 10px 10px 0; color: var(--muted); max-width: 70ch; }
+
+/* dampak */
+.impact { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.impact .card { padding: 20px; }
+.impact .card p { color: var(--fg); font-weight: 500; }
+
+/* daftar bernomor (insight) */
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; counter-reset: item; }
+.points li { counter-increment: item; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; align-items: start; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; }
+.points li::before { content: counter(item); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--maroon-fill); color: var(--on-maroon); font-weight: 600; font-size: 14px; }
+.points li p { color: var(--muted); max-width: 70ch; padding-top: 3px; }
+
+/* galeri tambahan (opsional) */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.gallery img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+
+footer { border-top: 1px solid var(--line); padding-block: 28px 40px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 860px) {
+  .showcase { grid-template-columns: minmax(0, 1fr); }
+  .overview { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="Stefhanie.html#home">Stefhanie Amalia</a>
+    <nav aria-label="Menu utama">
+      <ul>
+        <li><a href="Stefhanie.html#home">Home</a></li>
+        <li><a href="Stefhanie.html#education">Education</a></li>
+        <li><a href="Stefhanie.html#work">Work</a></li>
+        <li><a href="Stefhanie.html#organization">Organization</a></li>
+        <li><a href="Stefhanie.html#portfolio" aria-current="page">Portfolio</a></li>
+        <li><a href="Stefhanie.html#achievement">Achievement</a></li>
+        <li><a href="Stefhanie.html#certification">Certification</a></li>
+        <li><a href="Stefhanie.html#documentation">Documentation</a></li>
+        <li><a class="special" href="Stefhanie.html#words">Words by Stefhanie</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+
+    <a class="back" href="Stefhanie.html#portfolio">← Kembali ke Portfolio</a>
+
+    <!-- ============ JUDUL PROJECT ============ -->
+    <section class="head">
+      <span class="tag">Data Science Project</span>
+      <h1>US Flight Delay Prediction &amp; Analysis</h1>
+      <p class="lead">Analisis 101.315 catatan penerbangan AS dan prediksi keterlambatan kedatangan dengan model regresi, dilengkapi dashboard interaktif di Tableau.</p>
+    </section>
+
+    <!-- ============ GAMBAR PROJECT + PANEL SAMPING ============ -->
+    <section class="showcase">
+
+      <div class="shots">
+
+        <figure class="shot">
+          <!-- GANTI src dengan nama file gambar dashboard Tableau-mu -->
+          <img src="Gambar/Portfolio/US Flight Delay (1).png" alt="Dashboard Tableau US Flight Delay">
+          <figcaption>Dashboard Tableau</figcaption>
+        </figure>
+
+        <figure class="shot">
+          <!-- GANTI src dengan nama file foto kedua -->
+          <img src="Gambar/Portfolio/Screenshot 2026-12-11 133433.png" alt="Keterangan foto kedua">
+          <figcaption>Python </figcaption>
+        </figure>
+
+      </div>
+
+      <aside class="side">
+
+        <div class="panel">
+          <p class="label">Tools yang dipakai</p>
+          <div class="tools">
+            <span><img src="Gambar/python.png" alt="">Python</span>
+            <span><img src="Gambar/tableau.png" alt="">Tableau</span>
+              <span><img src="Gambar/excel.jpg" alt="">Excel</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="label">Ringkasan</p>
+          <dl class="facts">
+            <div><dt>Jenis</dt><dd>Data Science</dd></div>
+            <div><dt>Dataset</dt><dd>101.315 records</dd></div>
+            <div><dt>Periode data</dt><dd>2017 – 2022</dd></div>
+            <div><dt>Target</dt><dd>Arrival Delay</dd></div>
+            <div><dt>Model terbaik</dt><dd>Gradient Boosting</dd></div>
+          </dl>
+        </div>
+
+        <div class="panel">
+          <p class="label">Link project asli</p>
+          <!-- GANTI href dengan link Tableau Public-mu -->
+          <a class="btn fill" href="https://public.tableau.com/views/USFlightDelay-Stefhanie/USFlightDelay?:language=en-US&:sid=&:redirect=auth&:display_count=n&:origin=viz_share_link" target="_blank" rel="noopener">Link Tableau Project ↗</a>
+          <!-- GANTI href dengan link Google Colab-mu -->
+          <a class="btn fill" href="https://colab.research.google.com/drive/17oCNKc0EGGMK8uR_ON6dpz6eJKVdlG50?usp=sharing" target="_blank" rel="noopener">Link Python (Google Colab) ↗</a>
+        </div>
+
+      </aside>
+    </section>
+
+    <!-- ============ PROJECT OVERVIEW ============ -->
+    <section class="block">
+      <h2>Project Overview</h2>
+      <div class="overview">
+        <div class="card">
+          <h3>Apa yang dikerjakan</h3>
+          <p>Mengembangkan proyek untuk menganalisis 101.315 catatan penerbangan AS dan memprediksi keterlambatan kedatangan penerbangan menggunakan model regresi berganda. Proyek ini memadukan analisis data eksploratif, machine learning, dan dasbor interaktif untuk mengidentifikasi faktor-faktor utama penyebab keterlambatan serta mendukung pengambilan keputusan operasional.</p>
+
+          <h3 class="sub">Information Dataset</h3>
+          <ul>
+            <li>Jumlah dataset 101.315 records</li>
+            <li>15 features</li>
+            <li>Tahun 2017 – 2022</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Yang aku kerjakan dan pelajari</h3>
+          <ul>
+            <li>Exploratory Data Analysis (EDA)</li>
+            <li>Data Cleaning &amp; Preprocessing</li>
+            <li>Feature Engineering</li>
+            <li>Machine Learning Regression</li>
+            <li>Model Evaluation</li>
+            <li>Tableau Dashboard Development</li>
+            <li>Data Storytelling</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROJECT WORKFLOW ============
+         Nomor otomatis. Tambah langkah dengan menyalin satu <li>. -->
+    <section class="block">
+      <h2>Project Workflow</h2>
+      <ol class="flow">
+        <li>
+          <h3>Data Understanding</h3>
+          <ul>
+            <li>Jumlah data: 101.315 records</li>
+            <li>Jumlah fitur: 21 kolom</li>
+            <li>Target variabel: Arrival Delay</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Exploratory Data Analysis</h3>
+          <ul>
+            <li>Missing value ditemukan pada Arrival Delay = 310 data</li>
+            <li>Duplicate = 0</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Data Preprocessing</h3>
+          <ul>
+            <li>Missing value berhasil ditangani</li>
+            <li>Duplicate berhasil dihapus</li>
+            <li>Outlier ditangani menggunakan IQR</li>
+            <li>Feature scaling menggunakan StandardScaler</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Feature Engineering</h3>
+          <ul>
+            <li>Membuat fitur baru: Delay Category, Flight Duration</li>
+            <li>Feature selection menghasilkan 12 fitur terbaik</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Model Training</h3>
+          <ul>
+            <li>Data dibagi: Train 80%, Test 20%</li>
+          </ul>
+        </li>
+        <li>
+          <h3>Evaluation</h3>
+          <p>Perbandingan performa model ada di bagian berikutnya.</p>
+        </li>
+        <li>
+          <h3>Dashboard &amp; Insights</h3>
+          <p>Dashboard Tableau dan insight bisnis ada di bagian bawah halaman ini.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ MODEL PERFORMANCE COMPARISON ============ -->
+    <section class="block">
+      <h2>Model Performance Comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>RMSE ↓</th>
+              <th>MAE ↓</th>
+              <th>R² ↑</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Linear Regression</td><td>4.601</td><td>3.125</td><td>0.128</td><td>Baseline</td></tr>
+            <tr><td>Decision Tree</td><td>4.218</td><td>2.829</td><td>0.281</td><td>Good</td></tr>
+            <tr><td>Random Forest</td><td>3.647</td><td>2.440</td><td>0.466</td><td>Better</td></tr>
+            <tr class="best"><td>Gradient Boosting</td><td>3.202</td><td>2.108</td><td>0.557</td><td>Best Model</td></tr>
+            <tr><td>Extra Trees</td><td>3.435</td><td>2.293</td><td>0.509</td><td>Excellent</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="callout">Gradient Boosting menghasilkan performa terbaik yang dapat dimanfaatkan sebagai sistem prediksi keterlambatan sehingga maskapai dapat mengambil tindakan preventif.</p>
+    </section>
+
+    <!-- ============ IMPACT ============ -->
+    <section class="block">
+      <h2>Impact</h2>
+      <div class="impact">
+        <div class="card"><p>Mengatur ulang jadwal</p></div>
+        <div class="card"><p>Mengoptimalkan penggunaan gate</p></div>
+        <div class="card"><p>Mengalokasikan kru lebih awal</p></div>
+        <div class="card"><p>Memberikan notifikasi kepada penumpang sebelum keterlambatan terjadi</p></div>
+      </div>
+    </section>
+
+    <!-- ============ KEY INSIGHT & BUSINESS VALUE ============ -->
+    <section class="block">
+      <h2>Key Insight &amp; Business Value</h2>
+      <ol class="points">
+        <li><p>Arrival Delay merupakan jenis keterlambatan dengan total durasi paling tinggi. Maskapai dapat memprioritaskan peningkatan efisiensi operasional, seperti mempercepat proses turnaround pesawat, pengelolaan gate, dan penjadwalan ulang penerbangan untuk mengurangi efek domino keterlambatan.</p></li>
+        <li><p>Hanya beberapa maskapai yang secara konsisten mencatat tingkat keterlambatan lebih tinggi dibandingkan maskapai lainnya. Bandara dan regulator penerbangan dapat memfokuskan evaluasi operasional pada maskapai dengan performa terburuk sehingga upaya perbaikan lebih efektif dibanding menerapkan kebijakan yang sama kepada seluruh maskapai.</p></li>
+        <li><p>Persentase keterlambatan berubah dari waktu ke waktu dan menunjukkan pola tertentu pada bulan atau periode tertentu. Informasi ini dapat dimanfaatkan untuk menyusun jadwal penerbangan, alokasi kru, ketersediaan pesawat, dan jadwal perawatan secara lebih optimal pada periode yang berisiko tinggi mengalami keterlambatan.</p></li>
+      </ol>
+    </section>
+
+    <!-- ============ BAGIAN TAMBAHAN (OPSIONAL) ============
+         Hapus tanda komentar kalau mau menambah gambar lain.
+
+    <section class="block">
+      <h2>Galeri</h2>
+      <div class="gallery">
+        <img src="Gambar/Portfolio/gambar-2.png" alt="Keterangan gambar">
+        <img src="Gambar/Portfolio/gambar-3.png" alt="Keterangan gambar">
+      </div>
+    </section>
+    -->
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap"><span>© Stefhanie</span><span>A little space for everything that makes me, me.</span></div>
+</footer>
+
+</body>
+</html>
