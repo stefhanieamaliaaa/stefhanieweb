@@ -745,6 +745,19 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
 .docs .photo-card:hover img{transform:scale(1.04)}
 .docs .photo-card span{display:none}
 
+.social-mail { position: relative; display: flex; min-width: 0; }
+.social-mail .social { flex: 1; min-width: 0; }
+.social-mail .social span { overflow-wrap: anywhere; font-size: 15px; }
+.copy-mail {
+  position: absolute; top: 10px; right: 10px;
+  display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: 50%; cursor: pointer; padding: 0;
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+  transition: background .2s, color .2s;
+}
+.copy-mail:hover { background: var(--maroon-fill); color: var(--on-maroon); border-color: var(--maroon-fill); }
+.copy-mail.done { background: var(--maroon-fill); color: var(--on-maroon); border-color: var(--maroon-fill); }
+.copy-mail [hidden] { display: none; }
 
 </style>
 
@@ -826,6 +839,17 @@ footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; g
       <div class="block">
   <h3>Connect with me</h3>
   <div class="socials">
+    <div class="social-mail">
+  <a class="social" href="mailto:stefhanieamalia18@gmail.com?subject=Halo%20Stefhanie">
+    <img src="https://cdn.simpleicons.org/gmail/EA4335" alt="Email">
+    <b>Email</b><span>stefhanieamalia18@gmail.com</span>
+  </a>
+  <button type="button" class="copy-mail" data-copy="stefhanieamalia18@gmail.com" aria-label="Salin alamat email" title="Salin email">
+    <svg class="i-copy" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+    <svg class="i-ok" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M5 12l5 5 9-10"/></svg>
+  </button>
+</div>
+
     <a class="social" href="https://www.instagram.com/stefhanieamalia/" target="_blank">
       <img src="https://cdn.simpleicons.org/instagram/E4405F" alt="Instagram">
       <b>Instagram</b><span>@stefhanieamalia</span>
@@ -2461,7 +2485,32 @@ document.getElementById('lightbox').addEventListener('click', function(e) {
   }
 });
 
-
+document.querySelectorAll('.copy-mail').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = btn.getAttribute('data-copy');
+    function done() {
+      btn.classList.add('done');
+      btn.querySelector('.i-copy').hidden = true;
+      btn.querySelector('.i-ok').hidden = false;
+      btn.title = 'Tersalin!';
+      setTimeout(function () {
+        btn.classList.remove('done');
+        btn.querySelector('.i-copy').hidden = false;
+        btn.querySelector('.i-ok').hidden = true;
+        btn.title = 'Salin email';
+      }, 1800);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else { fallbackCopy(text, done); }
+  });
+});
+function fallbackCopy(text, done) {
+  var t = document.createElement('textarea');
+  t.value = text; document.body.appendChild(t); t.select();
+  try { document.execCommand('copy'); done(); } catch (e) {}
+  document.body.removeChild(t);
+}
 
 </script>
 
